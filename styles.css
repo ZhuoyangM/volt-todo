@@ -1,0 +1,356 @@
+:root {
+  color-scheme: light;
+  --bg: #f5f1ea;
+  --card: #fbfaf7;
+  --ink: #1e1b16;
+  --muted: #6d6457;
+  --accent: #ff6b2c;
+  --accent-dark: #d24a16;
+  --chip: #efe7da;
+  --line: rgba(30, 27, 22, 0.12);
+  --shadow: 0 24px 60px rgba(30, 27, 22, 0.12);
+  --mono: "Space Mono", ui-monospace, SFMono-Regular, SFMono-Regular, Menlo,
+    Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --sans: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: radial-gradient(
+      circle at top,
+      rgba(255, 107, 44, 0.15),
+      transparent 45%
+    ),
+    linear-gradient(180deg, #f7f2ea 0%, #f3efe7 100%);
+  overflow-x: hidden;
+}
+
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 72px 24px 120px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 12px;
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+h1 {
+  font-size: clamp(2.5rem, 6vw, 4.2rem);
+  margin: 0;
+  font-weight: 700;
+}
+
+.sub {
+  margin: 14px 0 0;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(80px, 1fr));
+  gap: 16px;
+  background: var(--card);
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.stat {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+}
+
+.stat span {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.stat small {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+
+.input-wrap {
+  display: flex;
+  gap: 16px;
+}
+
+input[type="text"] {
+  flex: 1;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: #fff;
+  font-size: 1rem;
+  font-family: var(--sans);
+  transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+input[type="text"]:focus {
+  outline: none;
+  border-color: rgba(255, 107, 44, 0.35);
+  box-shadow: 0 0 0 4px rgba(255, 107, 44, 0.12);
+}
+
+button {
+  font-family: var(--sans);
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 14px 22px;
+  border-radius: 14px;
+  font-weight: 600;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 12px 22px rgba(255, 107, 44, 0.3);
+}
+
+.primary:hover {
+  transform: translateY(-1px);
+}
+
+.controls {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.filters {
+  display: flex;
+  gap: 10px;
+  background: var(--chip);
+  padding: 6px;
+  border-radius: 999px;
+}
+
+.filter {
+  border: none;
+  background: transparent;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: all 0.2s ease;
+}
+
+.filter.active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 8px 16px rgba(30, 27, 22, 0.12);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.ghost {
+  border-radius: 999px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  background: transparent;
+  font-size: 0.9rem;
+}
+
+.ghost.danger {
+  border-color: rgba(210, 74, 22, 0.4);
+  color: var(--accent-dark);
+}
+
+.list {
+  margin-top: 22px;
+}
+
+#todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+#todo-list li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: #fff;
+  transition: transform 0.2s ease, border 0.2s ease;
+}
+
+#todo-list li:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 107, 44, 0.2);
+}
+
+#todo-list li.done .text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.check {
+  width: 22px;
+  height: 22px;
+  border-radius: 8px;
+  border: 2px solid var(--accent);
+  background: #fff;
+  position: relative;
+}
+
+#todo-list li.done .check {
+  background: var(--accent);
+}
+
+#todo-list li.done .check::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 8px;
+  height: 4px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(-45deg);
+}
+
+.text {
+  font-size: 1rem;
+}
+
+.icon {
+  border: none;
+  background: transparent;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.empty {
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(10px);
+  opacity: 0.6;
+  z-index: 0;
+}
+
+.orb-1 {
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, #ffcc9a 0%, rgba(255, 204, 154, 0) 70%);
+  top: -120px;
+  right: 5vw;
+}
+
+.orb-2 {
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, #ff8961 0%, rgba(255, 137, 97, 0) 70%);
+  bottom: -100px;
+  left: 4vw;
+}
+
+.grid {
+  position: fixed;
+  inset: 0;
+  background-image: linear-gradient(
+      rgba(30, 27, 22, 0.05) 1px,
+      transparent 1px
+    ),
+    linear-gradient(90deg, rgba(30, 27, 22, 0.05) 1px, transparent 1px);
+  background-size: 120px 120px;
+  opacity: 0.2;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@media (max-width: 860px) {
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .stats {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 52px 18px 80px;
+  }
+
+  .input-wrap {
+    flex-direction: column;
+  }
+
+  .primary {
+    width: 100%;
+  }
+
+  .controls {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .actions button {
+    width: 100%;
+  }
+}
