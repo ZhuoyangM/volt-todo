@@ -1141,7 +1141,7 @@ describe('API Endpoints Property Tests', () => {
    */
   test('Property 4: Text Length Validation', () => {
     fc.assert(
-      fc.property(
+      fc.asyncProperty(
         fc.record({
           id: fc.uuid(),
           // Generate text longer than 120 characters
@@ -1204,7 +1204,7 @@ describe('API Endpoints Property Tests', () => {
    */
   test('Property 5: Empty Text Rejection', () => {
     fc.assert(
-      fc.property(
+      fc.asyncProperty(
         fc.record({
           id: fc.uuid(),
           // Generate empty or whitespace-only text
@@ -1250,7 +1250,7 @@ describe('API Endpoints Property Tests', () => {
    */
   test('Property 7: Duplicate ID Rejection', () => {
     fc.assert(
-      fc.property(
+      fc.asyncProperty(
         fc.record({
           id: fc.uuid(),
           firstText: fc.string({ minLength: 1, maxLength: 120 }),
@@ -1314,7 +1314,7 @@ describe('API Endpoints Property Tests', () => {
    */
   test('Property 8: Clear Completed Selective Deletion', () => {
     fc.assert(
-      fc.property(
+      fc.asyncProperty(
         // Generate an array of todos with mixed done statuses
         fc.array(
           fc.record({
@@ -1392,7 +1392,7 @@ describe('API Endpoints Property Tests', () => {
    */
   test('Property 9: Reset Deletes All Todos', () => {
     fc.assert(
-      fc.property(
+      fc.asyncProperty(
         // Generate an array of todos
         fc.array(
           fc.record({
@@ -1449,7 +1449,7 @@ describe('API Endpoints Property Tests', () => {
    */
   test('Property 11: Non-Existent ID Returns 404', () => {
     fc.assert(
-      fc.property(
+      fc.asyncProperty(
         fc.record({
           nonExistentId: fc.uuid(),
           text: fc.string({ minLength: 1, maxLength: 120 }),
@@ -1497,7 +1497,7 @@ describe('API Endpoints Property Tests', () => {
    */
   test('Property 12: Successful Operations Return Correct Status Codes', () => {
     fc.assert(
-      fc.property(
+      fc.asyncProperty(
         fc.record({
           id: fc.uuid(),
           text: fc.string({ minLength: 1, maxLength: 120 }),
@@ -1556,7 +1556,7 @@ describe('API Endpoints Property Tests', () => {
    */
   test('Property 13: All Responses Are Valid JSON', () => {
     fc.assert(
-      fc.property(
+      fc.asyncProperty(
         fc.record({
           id: fc.uuid(),
           text: fc.oneof(
@@ -1637,7 +1637,7 @@ describe('API Endpoints Property Tests', () => {
    */
   test('Property 14: Database Error Returns 500', () => {
     fc.assert(
-      fc.property(
+      fc.asyncProperty(
         fc.record({
           id: fc.uuid(),
           text: fc.string({ minLength: 1, maxLength: 120 }),
