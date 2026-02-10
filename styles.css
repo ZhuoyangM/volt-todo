@@ -278,6 +278,24 @@ button {
   font-style: italic;
 }
 
+.error-banner {
+  background: #fee;
+  border: 1px solid rgba(210, 74, 22, 0.4);
+  color: var(--accent-dark);
+  padding: 16px 20px;
+  border-radius: 16px;
+  margin-bottom: 24px;
+  font-size: 0.95rem;
+  box-shadow: 0 8px 16px rgba(210, 74, 22, 0.15);
+}
+
+.loading {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
 .orb {
   position: fixed;
   border-radius: 50%;

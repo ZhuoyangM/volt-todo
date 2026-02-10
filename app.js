@@ -1,40 +1,252 @@
 const { useEffect, useMemo, useRef, useState } = React;
 
-const STORAGE_KEY = "volt_todo_v1";
+// API Client Functions
+const API_TIMEOUT = 10000; // 10 seconds
 
-const DEFAULT_TODOS = [
-  { id: crypto.randomUUID(), text: "Ship the weekly update", done: false },
-  { id: crypto.randomUUID(), text: "Refill coffee beans", done: true },
-  { id: crypto.randomUUID(), text: "Sketch next sprint goals", done: false },
-];
+/**
+ * Helper function to make fetch requests with timeout
+ */
+async function fetchWithTimeout(url, options = {}) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT);
+  
+  try {
+    const response = await fetch(url, {
+      ...options,
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+    return response;
+  } catch (error) {
+    clearTimeout(timeoutId);
+    if (error.name === 'AbortError') {
+      throw new Error('Request timed out. Please try again.');
+    }
+    throw error;
+  }
+}
+
+/**
+ * Fetch all todos from the server
+ * @returns {Promise<Array>} Array of todo objects
+ */
+async function fetchTodos() {
+  try {
+    const response = await fetchWithTimeout('/api/todos');
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.details || errorData.error || 'Failed to fetch todos');
+    }
+    
+    const data = await response.json();
+    return data.todos || [];
+  } catch (error) {
+    if (error.message.includes('fetch')) {
+      throw new Error('Unable to connect to server. Please check your connection.');
+    }
+    throw error;
+  }
+}
+
+/**
+ * Create a new todo on the server
+ * @param {Object} todo - Todo object with id, text, and done properties
+ * @returns {Promise<Object>} Created todo object
+ */
+async function createTodoAPI(todo) {
+  try {
+    const response = await fetchWithTimeout('/api/todos', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(todo),
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.details || errorData.error || 'Failed to create todo');
+    }
+    
+    const data = await response.json();
+    return data.todo;
+  } catch (error) {
+    if (error.message.includes('fetch')) {
+      throw new Error('Unable to connect to server. Please check your connection.');
+    }
+    throw error;
+  }
+}
+
+/**
+ * Update an existing todo on the server
+ * @param {string} id - Todo ID
+ * @param {Object} updates - Object with text and/or done properties to update
+ * @returns {Promise<Object>} Updated todo object
+ */
+async function updateTodoAPI(id, updates) {
+  try {
+    const response = await fetchWithTimeout(`/api/todos/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(updates),
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.details || errorData.error || 'Failed to update todo');
+    }
+    
+    const data = await response.json();
+    return data.todo;
+  } catch (error) {
+    if (error.message.includes('fetch')) {
+      throw new Error('Unable to connect to server. Please check your connection.');
+    }
+    throw error;
+  }
+}
+
+/**
+ * Delete a todo from the server
+ * @param {string} id - Todo ID
+ * @returns {Promise<void>}
+ */
+async function deleteTodoAPI(id) {
+  try {
+    const response = await fetchWithTimeout(`/api/todos/${id}`, {
+      method: 'DELETE',
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.details || errorData.error || 'Failed to delete todo');
+    }
+  } catch (error) {
+    if (error.message.includes('fetch')) {
+      throw new Error('Unable to connect to server. Please check your connection.');
+    }
+    throw error;
+  }
+}
+
+/**
+ * Clear all completed todos from the server
+ * @returns {Promise<void>}
+ */
+async function clearCompletedAPI() {
+  try {
+    const response = await fetchWithTimeout('/api/todos/clear-done', {
+      method: 'DELETE',
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.details || errorData.error || 'Failed to clear completed todos');
+    }
+  } catch (error) {
+    if (error.message.includes('fetch')) {
+      throw new Error('Unable to connect to server. Please check your connection.');
+    }
+    throw error;
+  }
+}
+
+/**
+ * Reset all todos (delete all) from the server
+ * @returns {Promise<void>}
+ */
+async function resetAllAPI() {
+  try {
+    const response = await fetchWithTimeout('/api/todos/reset', {
+      method: 'DELETE',
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.details || errorData.error || 'Failed to reset todos');
+    }
+  } catch (error) {
+    if (error.message.includes('fetch')) {
+      throw new Error('Unable to connect to server. Please check your connection.');
+    }
+    throw error;
+  }
+}
 
 function App() {
   const [todos, setTodos] = useState([]);
   const [filter, setFilter] = useState("all");
   const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      setTodos(DEFAULT_TODOS);
-      return;
-    }
-    try {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        setTodos(parsed);
-      } else {
-        setTodos(DEFAULT_TODOS);
+    async function loadTodos() {
+      try {
+        setLoading(true);
+        
+        // Fetch current todos from API
+        const fetchedTodos = await fetchTodos();
+        
+        // Check if localStorage contains todos under key "volt_todo_v1"
+        const localStorageData = localStorage.getItem("volt_todo_v1");
+        
+        // If database is empty and localStorage has todos, trigger migration
+        if (fetchedTodos.length === 0 && localStorageData) {
+          try {
+            const localTodos = JSON.parse(localStorageData);
+            
+            if (Array.isArray(localTodos) && localTodos.length > 0) {
+              // Migrate each todo from localStorage to database
+              for (const todo of localTodos) {
+                try {
+                  await createTodoAPI(todo);
+                } catch (err) {
+                  // Log error but continue migrating remaining todos
+                  console.error(`Failed to migrate todo ${todo.id}:`, err);
+                }
+              }
+              
+              // After migration, remove "volt_todo_v1" from localStorage
+              localStorage.removeItem("volt_todo_v1");
+              
+              // Refresh todos from API after migration
+              const migratedTodos = await fetchTodos();
+              setTodos(migratedTodos);
+            } else {
+              setTodos(fetchedTodos);
+            }
+          } catch (err) {
+            // If parsing fails, just use fetched todos
+            console.error('Failed to parse localStorage data:', err);
+            setTodos(fetchedTodos);
+          }
+        } else {
+          setTodos(fetchedTodos);
+        }
+        
+        setError(null);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
       }
-    } catch (err) {
-      setTodos(DEFAULT_TODOS);
     }
+    
+    loadTodos();
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
-  }, [todos]);
+    if (error) {
+      const timer = setTimeout(() => setError(null), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [error]);
 
   const filteredTodos = useMemo(() => {
     if (filter === "active") {
@@ -50,7 +262,7 @@ function App() {
   const done = todos.filter((todo) => todo.done).length;
   const left = total - done;
 
-  const addTodo = (event) => {
+  const addTodo = async (event) => {
     event.preventDefault();
     const trimmed = input.trim();
     if (!trimmed) return;
@@ -60,29 +272,82 @@ function App() {
       text: trimmed,
       done: false,
     };
-    setTodos((prev) => [next, ...prev]);
-    setInput("");
-    inputRef.current?.focus();
+    
+    try {
+      const createdTodo = await createTodoAPI(next);
+      setTodos((prev) => [createdTodo, ...prev]);
+      setInput("");
+      inputRef.current?.focus();
+      setError(null);
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
-  const toggleTodo = (id) => {
-    setTodos((prev) =>
-      prev.map((todo) =>
-        todo.id === id ? { ...todo, done: !todo.done } : todo
-      )
-    );
+  const toggleTodo = async (id) => {
+    // Find the todo to get its current state
+    const todo = todos.find((t) => t.id === id);
+    if (!todo) return;
+
+    try {
+      // Call API to update the todo with toggled done status
+      const updatedTodo = await updateTodoAPI(id, {
+        text: todo.text,
+        done: !todo.done,
+      });
+      
+      // Update local state after successful API response
+      setTodos((prev) =>
+        prev.map((t) => (t.id === id ? updatedTodo : t))
+      );
+      setError(null);
+    } catch (err) {
+      // Handle errors and display error message
+      setError(err.message);
+    }
   };
 
-  const removeTodo = (id) => {
-    setTodos((prev) => prev.filter((todo) => todo.id !== id));
+  const removeTodo = async (id) => {
+    try {
+      // Call API to delete the todo
+      await deleteTodoAPI(id);
+      
+      // Update local state after successful API response
+      setTodos((prev) => prev.filter((todo) => todo.id !== id));
+      setError(null);
+    } catch (err) {
+      // Handle errors and display error message
+      setError(err.message);
+    }
   };
 
-  const clearDone = () => {
-    setTodos((prev) => prev.filter((todo) => !todo.done));
+  const clearDone = async () => {
+    try {
+      // Call API to clear completed todos
+      await clearCompletedAPI();
+      
+      // Refresh todos from API after successful response
+      const fetchedTodos = await fetchTodos();
+      setTodos(fetchedTodos);
+      setError(null);
+    } catch (err) {
+      // Handle errors and display error message
+      setError(err.message);
+    }
   };
 
-  const resetAll = () => {
-    setTodos([]);
+  const resetAll = async () => {
+    try {
+      // Call API to reset all todos
+      await resetAllAPI();
+      
+      // Set local state to empty array after successful response
+      setTodos([]);
+      setError(null);
+    } catch (err) {
+      // Handle errors and display error message
+      setError(err.message);
+    }
   };
 
   return (
@@ -109,7 +374,16 @@ function App() {
         </div>
       </header>
 
-      <main className="card" role="main">
+      {error && (
+        <div className="error-banner" role="alert">
+          {error}
+        </div>
+      )}
+
+      <main className="card" role="main">{loading ? (
+          <div className="loading">Loading todos...</div>
+        ) : (
+          <>
         <form onSubmit={addTodo} autoComplete="off">
           <div className="input-wrap">
             <input
@@ -186,6 +460,8 @@ function App() {
             </ul>
           )}
         </section>
+          </>
+        )}
       </main>
     </div>
   );
